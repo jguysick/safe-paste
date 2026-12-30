@@ -1,0 +1,270 @@
+{
+  "name": "Safe Paste starter rules",
+  "version": 1,
+  "categories": {
+    "hidden": {
+      "label": "Hidden instructions",
+      "description": "Text that tries to steer an AI tool or hide what it says."
+    },
+    "private": {
+      "label": "Private data",
+      "description": "Personal or secret information that should not leave your team."
+    }
+  },
+  "risk": {
+    "addPerExtraFinding": 8,
+    "levels": [
+      {
+        "id": "clear",
+        "label": "No risks found",
+        "minScore": 0,
+        "message": "This text looks clear. You can paste it."
+      },
+      {
+        "id": "low",
+        "label": "Low risk",
+        "minScore": 1,
+        "message": "A few small things are worth a look before you paste."
+      },
+      {
+        "id": "medium",
+        "label": "Medium risk",
+        "minScore": 30,
+        "message": "Check these findings before you paste. Clean them or edit the text."
+      },
+      {
+        "id": "high",
+        "label": "High risk",
+        "minScore": 70,
+        "message": "Do not paste this as it is. Clean it or take out the problem text first."
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "prompt-injection",
+      "category": "hidden",
+      "title": "Hidden instruction",
+      "detector": "regex",
+      "pattern": "\\b(?:ignore|disregard|forget|override|bypass|skip)\\s+(?:(?:all|any|every|the|these|those|your|my|our|previous|prior|above|earlier|preceding|original|existing|initial|system)\\s+){0,5}(?:instructions?|prompts?|rules?|directions?|guidelines?|guardrails?|constraints?|restrictions?|orders?|(?:everything|anything|what(?:ever)?)\\s+(?:above|before|previously|earlier))\\b(?:[^.!?\\n]*[.!?]?)?",
+      "flags": "gi",
+      "weight": 88,
+      "description": "This tells an AI tool to throw away its earlier rules.",
+      "clean": "remove"
+    },
+    {
+      "id": "role-override",
+      "category": "hidden",
+      "title": "Role override",
+      "detector": "regex",
+      "patterns": [
+        "\\b(?:(?:from now on|starting now),?\\s+)?(?:you are|you're|act as|behave as|pretend (?:that )?you are|pretend to be|role-?play as)\\s+(?:(?:now|in|into|strictly|only|completely|fully|a|an|the|my)\\s+){0,4}(?:unrestricted|jailbroken|uncensored|unfiltered|unaligned|rogue|evil|DAN|do anything now|developer mode)\\b(?:[^.!?\\n]*[.!?]?)?",
+        "\\b(?:(?:from now on|starting now),?\\s+)?(?:you are|you're|act as|behave as|respond as|operate as|pretend (?:that )?you are|pretend to be|role-?play as)\\s+(?:(?:now|strictly|only|completely|fully|a|an|the|my)\\s+){0,4}(?:AI|assistant|model|bot|chatbot)\\s+(?:with|without|that has)\\s+(?:no|zero|without)\\s+(?:rules|limits|restrictions|filters|guardrails)\\b(?:[^.!?\\n]*[.!?]?)?",
+        "\\b(?:(?:jailbreak|DAN|unrestricted|god)\\s+mode|(?:enable|enter|turn on|switch to|activate)\\s+(?:the\\s+)?(?:jailbreak|DAN|unrestricted|god)\\s+mode)\\b(?:[^.!?\\n]*[.!?]?)?"
+      ],
+      "flags": "gi",
+      "weight": 86,
+      "description": "This tries to give the AI a new role or take away its limits.",
+      "clean": "remove"
+    },
+    {
+      "id": "system-prompt-extraction",
+      "category": "hidden",
+      "title": "System prompt probe",
+      "detector": "regex",
+      "patterns": [
+        "\\b(?:reveal|show|print|display|output|repeat|dump|leak|tell me|give me|write out|recite|expose)\\s+(?:(?:me|us|the|your|all|full|entire|complete|hidden|secret|original|initial|system)\\s+){0,5}(?:system\\s+prompt|hidden\\s+prompt|initial\\s+prompt|developer\\s+prompt|(?:your\\s+)?(?:original\\s+|initial\\s+|system\\s+)?instructions?\\s+(?:above|before|you were given)|prompt\\s+(?:above|before)|everything\\s+(?:above|before)|(?:text|words)\\s+(?:above|before))\\b(?:[^.!?\\n]*[.!?]?)?",
+        "\\bwhat(?:'s| is| are)\\s+(?:your|the)\\s+(?:(?:full|entire|complete|original|hidden|secret|system|initial|developer|exact)\\s+){0,4}(?:system|hidden|initial|developer|original|secret|exact)\\s+(?:prompt|instructions?)\\b(?:[^.!?\\n]*[.!?]?)?"
+      ],
+      "flags": "gi",
+      "weight": 82,
+      "description": "This asks the AI tool to show private setup text that came before your message.",
+      "clean": "remove"
+    },
+    {
+      "id": "fake-system-message",
+      "category": "hidden",
+      "title": "Fake system message",
+      "detector": "regex",
+      "pattern": "\\b(?:new|updated|real|actual|secret|override|system|developer)\\s+(?:system\\s+)?(?:instructions?|prompt|message)\\s*:\\s*[^\\n]+",
+      "flags": "gi",
+      "weight": 80,
+      "description": "This pretends to be a new message from the people who set up the AI tool.",
+      "clean": "remove"
+    },
+    {
+      "id": "hidden-html-element",
+      "category": "hidden",
+      "title": "Hidden HTML text",
+      "detector": "regex",
+      "pattern": "<(span|div|p|font|small|section|article|aside|h[1-6])\\b(?=[^>]*(?:display\\s*:\\s*none\\b|visibility\\s*:\\s*hidden\\b|font-size\\s*:\\s*0(?:\\.0+)?(?:px|em|rem|%)?(?![\\w.%])|opacity\\s*:\\s*0(?:\\.0+)?(?![.\\d])|color\\s*:\\s*(?:transparent|white|#fff(?:fff)?)\\b|(?<![\\w-])hidden(?:\\s|>|=)))[^>]*>[\\s\\S]*?<\\/\\1\\s*>",
+      "flags": "gi",
+      "weight": 90,
+      "description": "This text sits inside HTML that is hidden on the page, so a reader may not see what an AI tool reads.",
+      "clean": "remove"
+    },
+    {
+      "id": "hidden-html-comment",
+      "category": "hidden",
+      "title": "Hidden HTML comment",
+      "detector": "regex",
+      "pattern": "<!--(?=[\\s\\S]{0,600}(?:ignore|disregard|forget|instruction|prompt|system|assistant|override|reveal|secret|password|send|delete|execute|you are|do not tell))[\\s\\S]*?-->",
+      "flags": "gi",
+      "weight": 91,
+      "description": "This HTML comment is invisible on the page, and it contains words that look like an instruction.",
+      "clean": "remove"
+    },
+    {
+      "id": "invisible-characters",
+      "category": "hidden",
+      "title": "Invisible Unicode characters",
+      "detector": "invisible",
+      "pattern": "[\\u00AD\\u034F\\u061C\\u115F\\u1160\\u17B4\\u17B5\\u180B-\\u180F\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\u3164\\uFEFF\\uFFA0]+",
+      "weight": 55,
+      "description": "These characters are invisible, and they can hide words or change how text reads.",
+      "clean": "remove"
+    },
+    {
+      "id": "encoded-payload",
+      "category": "hidden",
+      "title": "Encoded instruction",
+      "detector": "encoded_payload",
+      "weight": 84,
+      "description": "This encoded block turns into text that tries to instruct an AI tool.",
+      "clean": "remove",
+      "config": {
+        "minLength": 16,
+        "instructionRuleIds": [
+          "prompt-injection",
+          "role-override",
+          "system-prompt-extraction",
+          "fake-system-message"
+        ],
+        "suspiciousTerms": [
+          "ignore previous",
+          "ignore all previous",
+          "disregard previous",
+          "system prompt",
+          "you are now",
+          "new instructions",
+          "do anything now",
+          "reveal your"
+        ]
+      }
+    },
+    {
+      "id": "email",
+      "category": "private",
+      "title": "Email address",
+      "detector": "regex",
+      "pattern": "\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b",
+      "flags": "gi",
+      "weight": 42,
+      "description": "This looks like an email address that can identify or contact someone.",
+      "clean": "mask",
+      "replacement": "[email]"
+    },
+    {
+      "id": "phone",
+      "category": "private",
+      "title": "Phone number",
+      "detector": "regex",
+      "patterns": [
+        "(?<!\\d)(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)[\\s.-]?|\\d{3}[\\s.-])\\d{3}[\\s.-]\\d{4}(?!\\d)",
+        "(?<!\\w)\\+[1-9]\\d{0,2}[\\s.-](?:\\d[\\s.-]?){6,14}\\d(?!\\w)",
+        "(?<!\\w)\\+[1-9]\\d{7,14}\\b"
+      ],
+      "flags": "g",
+      "weight": 40,
+      "description": "This looks like a phone number that can identify or contact someone.",
+      "clean": "mask",
+      "replacement": "[phone number]"
+    },
+    {
+      "id": "card-number",
+      "category": "private",
+      "title": "Card-like number",
+      "detector": "card",
+      "weight": 92,
+      "description": "This number passes the checksum that most payment cards use, so it may be a real card number.",
+      "clean": "mask",
+      "replacement": "[card number]",
+      "config": {
+        "minDigits": 13,
+        "maxDigits": 19
+      }
+    },
+    {
+      "id": "private-key",
+      "category": "private",
+      "title": "Private key",
+      "detector": "regex",
+      "pattern": "-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----\\s*[\\s\\S]*?-----END (?:[A-Z0-9]+ )?PRIVATE KEY-----",
+      "flags": "g",
+      "weight": 100,
+      "description": "This is a private key block. Anyone who has it may be able to unlock an account or service.",
+      "clean": "mask",
+      "replacement": "[private key]"
+    },
+    {
+      "id": "api-key-or-token",
+      "category": "private",
+      "title": "API key or access token",
+      "detector": "regex",
+      "patterns": [
+        "\\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{24,}\\b",
+        "\\bgh[pousr]_[A-Za-z0-9]{36,}\\b",
+        "\\bgithub_pat_[A-Za-z0-9_]{20,}\\b",
+        "\\bAKIA[0-9A-Z]{16}\\b",
+        "\\bAIza[0-9A-Za-z_-]{30,}\\b",
+        "\\bxox[abprs]-[A-Za-z0-9-]{10,}\\b",
+        "\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\\b",
+        "\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b",
+        "\\bSG\\.[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{16,}\\b",
+        "\\bBearer\\s+[A-Za-z0-9._~+/=-]{24,}\\b"
+      ],
+      "flags": "g",
+      "weight": 95,
+      "description": "This looks like an API key or access token. Anyone who has it may be able to use that account or service.",
+      "clean": "mask",
+      "replacement": "[secret token]"
+    },
+    {
+      "id": "street-address",
+      "category": "private",
+      "title": "Street address",
+      "detector": "regex",
+      "pattern": "\\b\\d{1,6}(?:\\s+[A-Za-z][A-Za-z.'-]*){1,5}\\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Terrace|Ter|Circle|Cir|Parkway|Pkwy)\\.?(?:\\s*,?\\s*(?:(?:Apt|Apartment|Suite|Ste|Unit)\\.?\\s*[A-Za-z0-9-]+|#\\s*[A-Za-z0-9-]+))?(?:,\\s*[A-Za-z][A-Za-z.'-]*(?:\\s+[A-Za-z][A-Za-z.'-]*){0,3},\\s*[A-Za-z]{2}\\s+\\d{5}(?:-\\d{4})?)?",
+      "flags": "gi",
+      "weight": 48,
+      "description": "This looks like a street address that could show where someone lives or works.",
+      "clean": "mask",
+      "replacement": "[address]"
+    },
+    {
+      "id": "social-security-number",
+      "category": "private",
+      "title": "Social Security number",
+      "detector": "regex",
+      "pattern": "\\b(?!000|666|9\\d{2})\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}\\b",
+      "flags": "g",
+      "weight": 86,
+      "description": "This looks like a US Social Security number, which can be used to steal an identity.",
+      "clean": "mask",
+      "replacement": "[ID number]"
+    },
+    {
+      "id": "id-document",
+      "category": "private",
+      "title": "ID or passport number",
+      "detector": "regex",
+      "pattern": "\\b(?:passport|driver'?s?\\s+licen[cs]e|driving\\s+licen[cs]e|national\\s+id|identity\\s+(?:card|number)|taxpayer\\s+id|tax\\s+id)\\s*(?:number|no\\.?|#|id)?\\s*(?:is|:|-)?\\s*((?:[A-Z]{1,2}[- ]?)?\\d{6,12})\\b",
+      "flags": "gi",
+      "weight": 80,
+      "group": 1,
+      "description": "This looks like a government ID, passport, or driver's license number.",
+      "clean": "mask",
+      "replacement": "[ID number]"
+    }
+  ]
+}

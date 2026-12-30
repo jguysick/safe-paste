@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f2eddf" />
+    <meta
+      name="description"
+      content="Safe Paste checks text for hidden instructions aimed at AI tools and private data before you paste it. It runs only in your browser."
+    />
+    <title>Safe Paste — check text before you paste it</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#checker">Skip to the checker</a>
+
+    <div class="page">
+      <header class="masthead">
+        <a class="brand" href="./" aria-label="Safe Paste home">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <rect width="64" height="64" rx="12" fill="#17231c" />
+            <rect x="17" y="12" width="34" height="44" rx="4" fill="#f2eddf" stroke="#17231c" stroke-width="3" />
+            <rect x="25" y="8" width="18" height="9" rx="3" fill="#f1bd45" stroke="#17231c" stroke-width="3" />
+            <path d="M23 35l7 7 13-15" fill="none" stroke="#bf3b1e" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+          <span class="brand-text">
+              <span class="brand-name">Safe Paste</span>
+              <span class="brand-studio">by Accidental Competence Studios</span>
+          </span>
+        </a>
+        <p class="masthead-tag">Free tool <span aria-hidden="true">·</span> No account</p>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">Check first. Paste second.</p>
+          <h1 id="page-title">Safe <span class="title-mark">Paste</span></h1>
+          <p class="lede">
+            Paste text here before you hand it to an AI tool. Safe Paste shows you hidden
+            instructions and private data, in plain words, before you send anything.
+          </p>
+
+          <aside class="privacy-note" aria-label="Privacy promise">
+            <svg class="privacy-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <rect x="6" y="14" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <path d="M10.5 14V10a5.5 5.5 0 0 1 11 0v4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+              <circle cx="16" cy="21" r="2" fill="currentColor" />
+              <path d="M16 22.5v2.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+            </svg>
+            <div>
+              <p class="privacy-headline">Nothing you paste leaves this page.</p>
+              <p class="privacy-sub">
+                No upload. No account. No network calls. The check runs fully in this
+                browser tab.
+              </p>
+            </div>
+          </aside>
+        </section>
+
+        <noscript>
+          <p class="noscript">
+            Safe Paste needs JavaScript to run the check in your browser. It does not send
+            your text anywhere.
+          </p>
+        </noscript>
+
+        <section id="checker" class="checker" aria-label="Safe Paste checker">
+          <div class="panel">
+            <div class="field-head">
+              <div class="step-title">
+                <span class="step-number" aria-hidden="true">1</span>
+                <label for="input-text">Paste your text</label>
+              </div>
+              <div class="field-tools">
+                <span id="char-count" class="char-count">0 characters</span>
+                <button id="clear-button" class="text-button" type="button" disabled>Clear</button>
+              </div>
+            </div>
+
+            <textarea
+              id="input-text"
+              name="input-text"
+              rows="9"
+              placeholder="Paste an email, ticket, document, or chat message here."
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="sentences"
+              aria-describedby="input-hint input-error"
+            ></textarea>
+
+            <p id="input-error" class="field-error" role="alert" hidden>
+              Paste some text first, then press Check this text.
+            </p>
+
+            <p id="input-hint" class="field-hint">
+              Safe Paste checks for hidden instructions aimed at AI tools, and private data
+              like emails, phone numbers, card numbers, keys, addresses, and ID numbers.
+            </p>
+
+            <button id="check-button" class="button button-check" type="button">
+              <span>Check this text</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <p class="keyboard-note">Keyboard shortcut: Ctrl + Enter, or Command + Enter on a Mac.</p>
+          </div>
+
+          <section id="empty-state" class="empty-state" aria-labelledby="empty-title">
+            <p class="eyebrow">Step 2</p>
+            <h2 id="empty-title">Read the result</h2>
+            <p>
+              Your result will show up here after you press <strong>Check this text</strong>.
+              You will see a risk level, then each thing Safe Paste found and why it matters.
+            </p>
+          </section>
+
+          <section id="result-region" class="result-region" aria-labelledby="result-title" tabindex="-1" hidden>
+            <div id="risk-banner" class="risk-banner" data-level="clear">
+              <div class="risk-copy">
+                <p class="eyebrow">Step 2 <span aria-hidden="true">·</span> The result</p>
+                <h2 id="result-title">No risks found</h2>
+                <p id="risk-message" class="risk-message"></p>
+                <p id="risk-score" class="risk-score"></p>
+              </div>
+              <div class="risk-stamp" aria-hidden="true">
+                <span id="risk-stamp-mark" class="risk-stamp-mark">OK</span>
+                <span class="risk-stamp-label">Safe Paste</span>
+              </div>
+            </div>
+
+            <div id="findings" class="findings"></div>
+
+            <div id="result-actions" class="result-actions" hidden>
+              <button id="clean-button" class="button button-clean" type="button">Clean it</button>
+              <p class="action-note">
+                This makes a clean copy below and shows it to you first. Your text above stays
+                as it is.
+              </p>
+            </div>
+
+            <p class="rule-note">
+              Safe Paste follows a set of patterns. It can miss things. Read the text once
+              yourself before you send it.
+            </p>
+          </section>
+
+          <section id="clean-region" class="clean-region" aria-labelledby="clean-title" tabindex="-1" hidden>
+            <p class="eyebrow">Step 3 <span aria-hidden="true">·</span> Clean copy</p>
+            <h2 id="clean-title">Cleaned text</h2>
+            <p id="clean-status" class="clean-status" data-level="clear"></p>
+            <div
+              id="clean-output"
+              class="clean-output"
+              role="region"
+              aria-label="Cleaned text preview"
+              tabindex="0"
+            ></div>
+            <button id="copy-button" class="button button-copy" type="button">Copy cleaned text</button>
+            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            <p class="action-note">Nothing above has changed. This copy is separate.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <p class="footer-brand">Safe Paste</p>
+          <p class="footer-copy">Built by Accidental Competence Studios. Free to use.</p>
+        </div>
+        <p class="footer-small">
+          No account. No tracking. No uploads.
+          <a href="https://github.com/jguysick/safe-paste" target="_blank" rel="noopener noreferrer">Read the code</a>.
+        </p>
+      </div>
+    </footer>
+
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
