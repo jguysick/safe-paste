@@ -169,10 +169,10 @@ export function validateRules(ruleSet) {
   } else {
     for (const [key, category] of Object.entries(categories)) {
       if (!category || typeof category.label !== 'string' || !category.label.trim()) {
-        problems.push(`category \"${key}\" needs a label`);
+        problems.push(`category "${key}" needs a label`);
       }
       if (!category || typeof category.description !== 'string') {
-        problems.push(`category \"${key}\" needs a description`);
+        problems.push(`category "${key}" needs a description`);
       }
     }
   }
@@ -250,7 +250,7 @@ export function validateRules(ruleSet) {
     const referenced = Array.isArray(rule.config.instructionRuleIds) ? rule.config.instructionRuleIds : [];
     for (const id of referenced) {
       if (typeof id !== 'string' || !ids.has(id)) {
-        problems.push(`${rule.id}: instructionRuleIds points to missing rule \"${id}\"`);
+        problems.push(`${rule.id}: instructionRuleIds points to missing rule "${id}"`);
       }
     }
   }
@@ -266,10 +266,10 @@ export function validateRules(ruleSet) {
         continue;
       }
       seenLevels.add(level.id);
-      if (typeof level.label !== 'string' || !level.label.trim()) problems.push(`risk level \"${level.id}\" needs a label`);
-      if (typeof level.message !== 'string' || !level.message.trim()) problems.push(`risk level \"${level.id}\" needs a message`);
+      if (typeof level.label !== 'string' || !level.label.trim()) problems.push(`risk level "${level.id}" needs a label`);
+      if (typeof level.message !== 'string' || !level.message.trim()) problems.push(`risk level "${level.id}" needs a message`);
       if (typeof level.minScore !== 'number' || !Number.isFinite(level.minScore)) {
-        problems.push(`risk level \"${level.id}\" needs a numeric minScore`);
+        problems.push(`risk level "${level.id}" needs a numeric minScore`);
       }
     }
   }
